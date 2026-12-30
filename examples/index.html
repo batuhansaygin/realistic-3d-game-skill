@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>3D game dev skill: before / after</title>
+<title>Realistic 3D game skill: before / after</title>
 <style>
   html, body { margin: 0; height: 100%; background: #14171a; color: #f2f2ee; font: 15px/1.4 system-ui, sans-serif; }
   canvas { display: block; width: 100vw; height: 100dvh; }
@@ -27,10 +27,10 @@
 <script type="module">
 import * as THREE from 'three';
 import { Sky } from 'three/addons/objects/Sky.js';
-import { patchLeafLight } from '../skills/3d-game-dev/assets/leaf-light.js';
-import { patchWindowRooms } from '../skills/3d-game-dev/assets/window-rooms.js';
-import { createCameraChain } from '../skills/3d-game-dev/assets/camera-chain.js';
-import { compileAll, frameCost, watchLatePrograms } from '../skills/3d-game-dev/assets/frame-probe.js';
+import { patchLeafLight } from '../skills/realistic-3d-game-skill/assets/leaf-light.js';
+import { patchWindowRooms } from '../skills/realistic-3d-game-skill/assets/window-rooms.js';
+import { createCameraChain } from '../skills/realistic-3d-game-skill/assets/camera-chain.js';
+import { compileAll, frameCost, watchLatePrograms } from '../skills/realistic-3d-game-skill/assets/frame-probe.js';
 
 const query = new URLSearchParams(location.search);
 const form = document.querySelector('form'), out = document.querySelector('output'), canvas = document.querySelector('canvas');

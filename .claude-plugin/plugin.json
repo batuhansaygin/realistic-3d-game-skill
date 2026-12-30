@@ -1,9 +1,9 @@
 {
-  "name": "3d-game-dev",
+  "name": "realistic-3d-game-skill",
   "description": "Make 3D games and simulators run smoothly, behave like the real thing and look like a photograph: light, materials, water, reflections, particles, camera, performance, physics.",
   "version": "0.1.0",
   "author": { "name": "batuhansaygin", "url": "https://github.com/batuhansaygin" },
-  "repository": "https://github.com/batuhansaygin/3d-game-dev",
+  "repository": "https://github.com/batuhansaygin/realistic-3d-game-skill",
   "license": "MIT",
   "keywords": ["threejs", "webgl", "webgpu", "game-development", "graphics", "physics", "shaders"]
 }

@@ -4,8 +4,8 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFil
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { audit } from '../skills/3d-game-dev/scripts/audit.mjs';
-const skill = fileURLToPath(new URL('../skills/3d-game-dev/', import.meta.url));
+import { audit } from '../skills/realistic-3d-game-skill/scripts/audit.mjs';
+const skill = fileURLToPath(new URL('../skills/realistic-3d-game-skill/', import.meta.url));
 
 test('finds what is used, not what is absent, and skips node_modules', () => {
   const d = mkdtempSync(join(tmpdir(), 'audit-'));

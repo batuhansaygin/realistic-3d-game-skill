@@ -1,4 +1,4 @@
-# 3D game dev: an agent skill
+# Realistic 3D game skill
 
 Teaches a coding agent to make a 3D game or simulator **run smoothly, behave like the real thing and look like a photograph**, in that order. Written for three.js (WebGL and WebGPU); most of it applies to any engine.
 
@@ -18,17 +18,17 @@ Teaches a coding agent to make a 3D game or simulator **run smoothly, behave lik
 Claude Code:
 
 ```
-/plugin marketplace add batuhansaygin/3d-game-dev
-/plugin install 3d-game-dev@3d-game-dev
+/plugin marketplace add batuhansaygin/realistic-3d-game-skill
+/plugin install realistic-3d-game-skill@realistic-3d-game-skill
 ```
 
-Or copy the folder `skills/3d-game-dev` into `~/.claude/skills/` (all projects) or `.claude/skills/` (one project). Other agents that read `SKILL.md` folders can use the same folder.
+Or copy the folder `skills/realistic-3d-game-skill` into `~/.claude/skills/` (all projects) or `.claude/skills/` (one project). Other agents that read `SKILL.md` folders can use the same folder.
 
-Then ask for what you want: *"The car looks like it floats"*, *"Make the sunset real"*, *"It stutters when it starts to rain"*, or `/3d-game-dev:3d-game-dev`.
+Then ask for what you want: *"The car looks like it floats"*, *"Make the sunset real"*, *"It stutters when it starts to rain"*, or `/realistic-3d-game-skill:realistic-3d-game-skill`.
 
 ## Use the parts without an agent
 
-| File in `skills/3d-game-dev` | For |
+| File in `skills/realistic-3d-game-skill` | For |
 |---|---|
 | `assets/leaf-light.js` | sunlight through leaves, a material patch |
 | `assets/window-rooms.js` | rooms behind windows without geometry |

@@ -1,10 +1,10 @@
 ---
-name: 3d-game-dev
+name: realistic-3d-game-skill
 description: Make a 3D game or simulator look real, move right and stay smooth. Use when building, redesigning, reviewing or debugging real-time 3D (three.js / WebGL / WebGPU first, ideas carry to other engines) - lighting, HDRI sky, shadows, ambient occlusion, PBR materials, water, reflections, fog and light shafts, foliage, particles and smoke, windows, bloom, depth of field, motion blur, colour grading, procedural worlds, instancing, stutter and low fps, vehicle or character physics - or when someone says a scene looks flat, fake, plastic, cartoonish, floaty or laggy.
 license: MIT
 ---
 
-# 3D game dev
+# Realistic 3D game skill
 
 Three promises, in this order: **it runs smoothly, it behaves like the real thing, it looks like a photograph.** An effect that breaks an earlier promise is not finished, however good its still looks.
 

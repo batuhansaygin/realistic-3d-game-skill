@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { ROAD_TYRE, relaxSlip, tyreForce } from '../skills/3d-game-dev/assets/tyre.js';
-import { createFixedLoop } from '../skills/3d-game-dev/assets/fixed-step.js';
+import { ROAD_TYRE, relaxSlip, tyreForce } from '../skills/realistic-3d-game-skill/assets/tyre.js';
+import { createFixedLoop } from '../skills/realistic-3d-game-skill/assets/fixed-step.js';
 
 const fy = (deg, load = 4000, k = 0) => -tyreForce(k, (deg * Math.PI) / 180, load).fy;
 
