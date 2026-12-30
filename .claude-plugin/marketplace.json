@@ -1,0 +1,6 @@
+{
+  "name": "3d-game-dev",
+  "owner": { "name": "batuhansaygin", "url": "https://github.com/batuhansaygin" },
+  "description": "The 3D game dev skill",
+  "plugins": [{ "name": "3d-game-dev", "source": "./", "description": "Realistic, smooth 3D games and simulators: light, materials, water, particles, camera, performance, physics." }]
+}

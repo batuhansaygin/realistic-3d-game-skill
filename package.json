@@ -1,0 +1,8 @@
+{
+  "name": "3d-game-dev-skill",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "scripts": { "test": "node --test tests/physics.test.mjs tests/audit.test.mjs", "test:browser": "node tests/demo.browser.mjs" }
+}

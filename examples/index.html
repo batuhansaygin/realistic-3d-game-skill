@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3D game dev skill: before / after</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #14171a; color: #f2f2ee; font: 15px/1.4 system-ui, sans-serif; }
+  canvas { display: block; width: 100vw; height: 100dvh; }
+  form { position: fixed; inset: auto auto max(16px, env(safe-area-inset-bottom)) 16px; padding: 12px 16px; background: #14171ad9; border-radius: 8px; display: grid; gap: 6px; }
+  label { display: flex; gap: 8px; align-items: center; min-height: 28px; }
+  output { font-variant-numeric: tabular-nums; }
+  [hidden] { display: none !important; }
+</style>
+<script type="importmap">
+{ "imports": { "three": "https://unpkg.com/three@0.187.0/build/three.module.js", "three/addons/": "https://unpkg.com/three@0.187.0/examples/jsm/" } }
+</script>
+</head>
+<body>
+<canvas aria-label="A street at low sun: two trees, a facade with windows, a road and a metal ball"></canvas>
+<form>
+  <label><input type="checkbox" name="leaves" checked> Light through leaves</label>
+  <label><input type="checkbox" name="rooms" checked> Rooms behind windows</label>
+  <label><input type="checkbox" name="camera" checked> Contact shade, glare, grade</label>
+  <output aria-live="off"></output>
+</form>
+<script type="module">
+import * as THREE from 'three';
+import { Sky } from 'three/addons/objects/Sky.js';
+import { patchLeafLight } from '../skills/3d-game-dev/assets/leaf-light.js';
+import { patchWindowRooms } from '../skills/3d-game-dev/assets/window-rooms.js';
+import { createCameraChain } from '../skills/3d-game-dev/assets/camera-chain.js';
+import { compileAll, frameCost, watchLatePrograms } from '../skills/3d-game-dev/assets/frame-probe.js';
+
+const query = new URLSearchParams(location.search);
+const form = document.querySelector('form'), out = document.querySelector('output'), canvas = document.querySelector('canvas');
+for (const k of ['leaves', 'rooms', 'camera']) if (query.has(k)) form.elements[k].checked = query.get(k) === '1';
+form.hidden = query.get('ui') === '0';
+
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFShadowMap;
+renderer.toneMapping = THREE.AgXToneMapping;
+renderer.toneMappingExposure = 0.75;
+const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(48, 1, 0.1, 500);
+let seed = 7;
+const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+
+// one sun for everything: the sky's disc, the shadows, the reflections
+const sunDir = new THREE.Vector3().setFromSphericalCoords(1, THREE.MathUtils.degToRad(90 - 14), THREE.MathUtils.degToRad(243));
+const sky = new Sky(); sky.scale.setScalar(400);
+Object.assign(sky.material.uniforms.turbidity, { value: 4 }); sky.material.uniforms.rayleigh.value = 1.6; sky.material.uniforms.sunPosition.value.copy(sunDir);
+const pmrem = new THREE.PMREMGenerator(renderer), skyScene = new THREE.Scene(); skyScene.add(sky);
+scene.environment = pmrem.fromScene(skyScene, 0, 0.1, 1000).texture; scene.environmentIntensity = 0.35; pmrem.dispose();
+scene.add(sky);
+const sun = new THREE.DirectionalLight(0xffc58a, 5); sun.position.copy(sunDir).multiplyScalar(40); sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048); sun.shadow.normalBias = 0.03; Object.assign(sun.shadow.camera, { left: -20, right: 20, top: 16, bottom: -16, far: 90 }); scene.add(sun);
+
+const noise = (size, draw) => { const c = document.createElement('canvas'); c.width = c.height = size; draw(c.getContext('2d'), size); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; return t; };
+const grain = noise(512, (g, s) => { const d = g.createImageData(s, s); for (let i = 0; i < d.data.length; i += 4) { const v = 150 + rnd() * 80; d.data.set([v, v, v, 255], i); } g.putImageData(d, 0, 0); });
+grain.repeat.set(24, 24);
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(120, 120), new THREE.MeshStandardMaterial({ color: 0x4b4b4d, roughness: 0.9, roughnessMap: grain, bumpMap: grain, bumpScale: 0.6 }));
+ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
+
+const wall = new THREE.Mesh(new THREE.BoxGeometry(18, 8.4, 5), new THREE.MeshStandardMaterial({ color: 0xc9b8a0, roughness: 0.9 }));
+wall.position.set(0, 4.2, -2.5); wall.castShadow = wall.receiveShadow = true;
+const house = new THREE.Group(); house.position.set(6.8, 0, -9); house.rotation.y = -0.9; house.add(wall); scene.add(house); // its front looks at the sun
+const glassOn = new THREE.MeshStandardMaterial({ color: 0x10161a, roughness: 0.08, metalness: 0 }), glassOff = glassOn.clone();
+patchWindowRooms(glassOn);
+const panes = new THREE.InstancedMesh(new THREE.PlaneGeometry(1.9, 1.7), glassOn, 18), m4 = new THREE.Matrix4();
+for (let i = 0; i < 18; i++) panes.setMatrixAt(i, m4.makeTranslation(-7.5 + (i % 6) * 3, 1.4 + Math.floor(i / 6) * 2.8, 0.02));
+house.add(panes);
+const ball = new THREE.Mesh(new THREE.SphereGeometry(0.7, 48, 32), new THREE.MeshStandardMaterial({ color: 0xb03a2a, metalness: 0.2, roughness: 0.28 }));
+ball.position.set(2.2, 0.7, 0); ball.castShadow = ball.receiveShadow = true; scene.add(ball);
+
+const leafMap = noise(256, (g, s) => { for (let i = 0; i < 46; i++) { g.save(); g.translate(20 + rnd() * (s - 40), 20 + rnd() * (s - 40)); g.rotate(rnd() * 6.3); g.fillStyle = `hsl(${88 + rnd() * 24} 45% ${24 + rnd() * 14}%)`; g.beginPath(); g.ellipse(0, 0, 17, 8, 0, 0, 7); g.fill(); g.restore(); } });
+leafMap.colorSpace = THREE.SRGBColorSpace;
+const leafOn = new THREE.MeshStandardMaterial({ map: leafMap, alphaTest: 0.5, side: THREE.DoubleSide, roughness: 0.8 }), leafOff = leafOn.clone();
+patchLeafLight(leafOn);
+const leaves = new THREE.InstancedMesh(new THREE.PlaneGeometry(1.1, 1.1), leafOn, 560), q = new THREE.Quaternion(), e = new THREE.Euler(), one = new THREE.Vector3(1, 1, 1), p = new THREE.Vector3();
+const bark = new THREE.MeshStandardMaterial({ color: 0x4a3a2c, roughness: 1 });
+[[-3.4, -2], [-1.6, -11]].forEach(([x, z], k) => {
+  const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.22, 4, 10), bark); trunk.position.set(x, 2, z); trunk.castShadow = true; scene.add(trunk);
+  for (let i = 0; i < 280; i++) { p.set(rnd() - 0.5, rnd() - 0.5, rnd() - 0.5).normalize().multiplyScalar(2.2 * Math.cbrt(rnd())); p.y *= 1.15; p.add(new THREE.Vector3(x, 5, z)); leaves.setMatrixAt(k * 280 + i, m4.compose(p, q.setFromEuler(e.set(rnd() * 6, rnd() * 6, rnd() * 6)), one)); }
+});
+leaves.castShadow = leaves.receiveShadow = true; scene.add(leaves);
+
+let chain;
+const apply = () => {
+  leaves.material = form.elements.leaves.checked ? leafOn : leafOff;
+  panes.material = form.elements.rooms.checked ? glassOn : glassOff;
+  chain?.dispose(); chain = createCameraChain(renderer, scene, camera, { quality: form.elements.camera.checked ? 2 : 0 });
+  resize();
+};
+const resize = () => { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); chain.setSize(w, h); };
+const aim = (t) => { camera.position.set(1.5 + Math.sin(t) * 1.2, 1.7, 9); camera.lookAt(0.6, 3.1, -5); };
+form.addEventListener('change', apply); addEventListener('resize', resize);
+aim(0); apply();
+for (const [l, g] of [[leafOff, glassOff], [leafOn, glassOn]]) { leaves.material = l; panes.material = g; await compileAll(renderer, scene, camera); } // both states are built before the first frame
+apply(); chain.render(0);
+const late = watchLatePrograms(renderer);
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches || query.get('still') === '1';
+renderer.setAnimationLoop((ms) => { if (!still) aim(ms / 6000); chain.render(1 / 60); }); // (requestAnimationFrame: the browser pauses it in a hidden tab)
+setInterval(() => { out.textContent = `${renderer.info.programs.length} programs, ${late.check().length} built after loading`; }, 1000);
+window.demo = { cost(name) { // 'off' | 'leaves' | 'rooms' | 'camera' | 'all'
+  for (const k of ['leaves', 'rooms', 'camera']) form.elements[k].checked = name === 'all' || name === k;
+  apply(); renderer.setAnimationLoop(null); return frameCost(renderer, () => chain.render(1 / 60), { frames: 40 });
+}, late: () => late.check(), error: () => renderer.getContext().getError() };
+</script>
+</body>
+</html>
